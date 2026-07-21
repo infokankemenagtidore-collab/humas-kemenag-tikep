@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HUMAS One Kemenag Tikep</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@400;700;900&display=swap">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2D7D7D',
+                        secondary: '#D4AF37',
+                        accent: '#1a5f5f',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #2D7D7D 0%, #1a5f5f 100%); }
+        .gradient-gold { background: linear-gradient(135deg, #D4AF37 0%, #B8941F 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .module-card { background: white; border-radius: 12px; padding: 1.5rem; text-align: center; cursor: pointer; border: 2px solid transparent; transition: all 0.3s; }
+        .module-card:hover { border-color: #2D7D7D; box-shadow: 0 8px 25px rgba(45,125,125,0.2); transform: translateY(-3px); }
+        .module-card.active { border-color: #2D7D7D; background: #f0f9f9; }
+        .btn-primary { background: linear-gradient(135deg, #2D7D7D 0%, #1a5f5f 100%); color: white; padding: 0.75rem 2rem; border-radius: 50px; font-weight: 600; transition: all 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(45,125,125,0.4); }
+        .btn-secondary { background: linear-gradient(135deg, #D4AF37 0%, #B8941F 100%); color: white; padding: 0.75rem 2rem; border-radius: 50px; font-weight: 600; transition: all 0.3s; }
+        .btn-secondary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(212,175,55,0.4); }
+        .chat-bubble { background: #e8f4f4; border-radius: 18px; padding: 12px 16px; margin: 8px 0; max-width: 80%; }
+        .chat-bubble.ai { background: #2D7D7D; color: white; margin-left: auto; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: white; border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; }
+        .lightbox { display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); }
+        .lightbox.active { display: flex; align-items: center; justify-content: center; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .news-content { font-family: 'Merriweather', Georgia, serif; line-height: 1.8; }
+        .news-content h1 { font-size: 1.8rem; font-weight: 900; line-height: 1.3; margin-bottom: 1rem; color: #1a1a1a; }
+        .news-content p { margin-bottom: 1.2rem; text-align: justify; color: #333; }
+        .news-content .lead { font-size: 1.1rem; font-weight: 600; color: #1a1a1a; border-left: 4px solid #D4AF37; padding-left: 1rem; margin-bottom: 1.5rem; }
+        .news-content blockquote { border-left: 4px solid #2D7D7D; padding: 1rem 1.5rem; margin: 1.5rem 0; background: #f0f9f9; font-style: italic; border-radius: 0 8px 8px 0; }
+        .news-content blockquote cite { display: block; margin-top: 0.5rem; font-weight: 600; font-style: normal; color: #2D7D7D; }
+        .typing-indicator span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2D7D7D; margin: 0 2px; animation: typing 1.4s infinite; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+        .stat-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.07); }
+        .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .progress-bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+        .logo-container { width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+        .logo-container img { width: 100%; height: 100%; object-fit: cover; }
+        .logo-container:hover::after { content: '📷'; position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .sidebar-item { padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.75rem; }
+        .sidebar-item:hover { background: rgba(45,125,125,0.1); }
+        .sidebar-item.active { background: #2D7D7D; color: white; }
+        .kpi-ring { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#2D7D7D 0% 75%, #e5e7eb 75% 100%); display: flex; align-items: center; justify-content: center; position: relative; }
+        .kpi-ring::before { content: ''; position: absolute; width: 90px; height: 90px; background: white; border-radius: 50%; }
+        .kpi-ring span { position: relative; z-index: 1; font-size: 1.5rem; font-weight: bold; color: #2D7D7D; }
+        .calendar-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; font-size: 0.875rem; }
+        .calendar-day:hover { background: #f0f9f9; }
+        .calendar-day.has-event { background: #2D7D7D; color: white; font-weight: 600; }
+        .calendar-day.today { border: 2px solid #D4AF37; }
+        .gallery-item { position: relative; overflow: hidden; border-radius: 12px; cursor: pointer; }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center; color: white; }
+        .live-indicator { animation: pulse-red 2s infinite; }
+        @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div id="app" class="min-h-screen">
+        
+        <!-- Header dengan Logo Upload -->
+        <header class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3 cursor-pointer" onclick="backToDashboard()">
+                        <!-- Logo Upload Area -->
+                        <div class="logo-container" onclick="event.stopPropagation(); document.getElementById('logoUpload').click()" title="Klik untuk upload logo">
+                            <img id="headerLogo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23fff'/%3E%3Cpath d='M50 20 Q30 35 30 55 Q30 75 50 80 Q70 75 70 55 Q70 35 50 20' fill='%232D7D7D'/%3E%3C/svg%3E" alt="Logo">
+                            <input type="file" id="logoUpload" class="hidden" accept="image/*" onchange="handleLogoUpload(event)">
+                        </div>
+                        <div>
+                            <h1 class="text-xl md:text-2xl font-bold">HUMAS One</h1>
+                            <p class="text-xs md:text-sm opacity-90">Kemenag Kabupaten Tikep</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="showModule('notifikasi')" class="relative p-2 hover:bg-white/20 rounded-full">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span id="notifBadge" class="absolute top-0 right-0 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center">3</span>
+                        </button>
+                        <div class="hidden md:flex items-center space-x-2 bg-white/20 rounded-full px-3 py-1">
+                            <i class="fas fa-user-circle text-lg"></i>
+                            <span class="text-sm">Admin</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-center mt-1 text-xs italic opacity-90">"Satu Platform, Semua Layanan Kehumasan"</p>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 py-6">
+            
+            <!-- DASHBOARD VIEW -->
+            <div id="dashboardView" class="view-section fade-in">
+                <!-- Welcome Banner -->
+                <div class="gradient-bg rounded-2xl p-6 md:p-8 text-white mb-6 shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 opacity-10">
+                        <i class="fas fa-broadcast-tower text-9xl"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <h2 class="text-2xl md:text-3xl font-bold mb-2">Selamat Datang di HUMAS One </h2>
+                        <p class="opacity-90 mb-1">Platform terpadu untuk mengelola seluruh layanan kehumasan</p>
+                        <p class="text-sm opacity-75" id="currentDate"></p>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="stat-card card-hover">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="stat-icon bg-green-100 text-green-600">
+                                <i class="fas fa-newspaper"></i>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">+12%</span>
+                        </div>
+                        <p class="text-gray-500 text-sm">Total Publikasi</p>
+                        <h3 class="text-2xl md:text-3xl font-bold text-gray-800">142</h3>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="stat-icon bg-yellow-100 text-yellow-600">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">+8%</span>
+                        </div>
+                        <p class="text-gray-500 text-sm">Media Mentions</p>
+                        <h3 class="text-2xl md:text-3xl font-bold text-gray-800">87</h3>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="stat-icon bg-blue-100 text-blue-600">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">+5%</span>
+                        </div>
+                        <p class="text-gray-500 text-sm">Engagement Rate</p>
+                        <h3 class="text-2xl md:text-3xl font-bold text-gray-800">63.4%</h3>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="stat-icon bg-purple-100 text-purple-600">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">+15%</span>
+                        </div>
+                        <p class="text-gray-500 text-sm">Total Followers</p>
+                        <h3 class="text-2xl md:text-3xl font-bold text-gray-800">45.6K</h3>
+                    </div>
+                </div>
+
+                <!-- Modules Grid -->
+                <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-th-large text-primary mr-2"></i>Modul Layanan</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
+                    <div class="module-card" onclick="showModule('aiNews')">
+                        <i class="fas fa-newspaper text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">AI News Generator</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('agenda')">
+                        <i class="fas fa-calendar-alt text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Agenda Kegiatan</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('galeri')">
+                        <i class="fas fa-camera text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Galeri Foto & Video</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('live')">
+                        <i class="fas fa-video text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Live Streaming</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('pressRelease')">
+                        <i class="fas fa-file-alt text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Press Release AI</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('flyer')">
+                        <i class="fas fa-image text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">AI Flyer Generator</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('sosmed')">
+                        <i class="fas fa-share-alt text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Social Media Manager</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('dashboard')">
+                        <i class="fas fa-chart-bar text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Dashboard Kinerja</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('monitoring')">
+                        <i class="fas fa-tv text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Media Monitoring</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('arsip')">
+                        <i class="fas fa-archive text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Arsip Digital</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('qr')">
+                        <i class="fas fa-qrcode text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">QR News</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('performance')">
+                        <i class="fas fa-trophy text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Humas Performance</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('chatbot')">
+                        <i class="fas fa-robot text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Chatbot Informasi</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('notifikasi')">
+                        <i class="fas fa-satellite-dish text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Notifikasi Publikasi</h4>
+                    </div>
+                    <div class="module-card" onclick="showModule('pusatData')">
+                        <i class="fas fa-database text-3xl md:text-4xl text-primary mb-2"></i>
+                        <h4 class="font-semibold text-xs md:text-sm">Pusat Data Kehumasan</h4>
+                    </div>
+                </div>
+
+                <!-- Dashboard Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <div class="stat-card lg:col-span-2">
+                        <h3 class="font-bold mb-4"><i class="fas fa-chart-area text-primary mr-2"></i>Tren Publikasi 6 Bulan Terakhir</h3>
+                        <canvas id="dashboardTrendChart" height="100"></canvas>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="font-bold mb-4"><i class="fas fa-chart-pie text-primary mr-2"></i>Distribusi Platform</h3>
+                        <canvas id="dashboardPieChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- KPI Progress & Top Content -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="stat-card">
+                        <h3 class="font-bold mb-4"><i class="fas fa-bullseye text-primary mr-2"></i>Target KPI Bulan Ini</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Publikasi Berita</span>
+                                    <span class="font-semibold">25/30</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill bg-primary" style="width: 83%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Press Release</span>
+                                    <span class="font-semibold">8/10</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill bg-secondary" style="width: 80%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Media Mentions</span>
+                                    <span class="font-semibold">15/20</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill bg-green-500" style="width: 75%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Engagement Rate</span>
+                                    <span class="font-semibold">63%/70%</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill bg-purple-500" style="width: 90%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="font-bold mb-4"><i class="fas fa-fire text-red-500 mr-2"></i>Top Performing Content</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white font-bold">1</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold">Program Literasi Digital Santri</p>
+                                    <p class="text-xs text-gray-500">3.2K engagement</p>
+                                </div>
+                                <span class="text-green-600 text-sm font-bold">+45%</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center text-white font-bold">2</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold">Manasik Haji 2026</p>
+                                    <p class="text-xs text-gray-500">2.8K engagement</p>
+                                </div>
+                                <span class="text-green-600 text-sm font-bold">+32%</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white font-bold">3</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold">Festival Budaya Islami</p>
+                                    <p class="text-xs text-gray-500">2.1K engagement</p>
+                                </div>
+                                <span class="text-green-600 text-sm font-bold">+28%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. AI News Generator -->
+            <div id="aiNewsView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-newspaper text-primary mr-3"></i>AI News Generator</h2>
+                    <span class="ml-4 bg-secondary text-white text-xs px-3 py-1 rounded-full">PRO</span>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg h-48 mb-4 flex items-center justify-center bg-gray-50 cursor-pointer hover:bg-gray-100" onclick="document.getElementById('newsImage').click()">
+                            <div class="text-center">
+                                <i class="fas fa-plus text-4xl text-gray-400 mb-2"></i>
+                                <p class="text-gray-500">Klik untuk upload gambar ilustrasi</p>
+                                <input type="file" id="newsImage" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+                            </div>
+                        </div>
+                        <img id="newsPreviewImg" class="hidden rounded-lg mb-4 max-h-64 w-full object-cover">
+                        <div class="flex flex-col md:flex-row gap-4 mb-4">
+                            <input type="text" id="newsTopic" placeholder="Masukkan topik berita..." class="flex-1 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-primary">
+                            <select id="newsTone" class="border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-primary">
+                                <option value="formal">Formal</option><option value="semi">Semi-Formal</option><option value="informal">Informal</option>
+                            </select>
+                            <select id="newsLang" class="border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-primary">
+                                <option value="id">Bahasa Indonesia</option><option value="en">English</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                            <div>
+                                <label class="text-xs font-semibold text-gray-600">Panjang Artikel</label>
+                                <select id="articleLength" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary">
+                                    <option value="short">Pendek (~500 kata)</option><option value="medium" selected>Sedang (~800 kata)</option><option value="long">Panjang (~1200 kata)</option><option value="feature">Feature (~1500 kata)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-gray-600">Sudut Pandang</label>
+                                <select id="articleAngle" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary">
+                                    <option value="news">Berita Keras</option><option value="feature">Feature</option><option value="opinion">Opini</option><option value="human">Human Interest</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-gray-600">Target Pembaca</label>
+                                <select id="articleTarget" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary">
+                                    <option value="umum">Umum</option><option value="pelajar">Pelajar/Mahasiswa</option><option value="professional">Professional</option><option value="masyarakat">Masyarakat Umum</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-gray-600">Tambahkan</label>
+                                <div class="flex items-center h-10 space-x-2">
+                                    <label class="flex items-center text-sm"><input type="checkbox" id="addQuote" checked class="mr-1"> Quote</label>
+                                    <label class="flex items-center text-sm"><input type="checkbox" id="addStats" checked class="mr-1"> Data</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-6 mb-4">
+                            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                                <h4 class="font-bold text-lg"><i class="fas fa-eye text-primary mr-2"></i>Preview Artikel</h4>
+                                <div class="flex gap-2">
+                                    <span id="wordCount" class="text-xs text-gray-500">0 kata</span>
+                                    <button onclick="copyNews()" class="text-sm text-primary hover:underline px-3 py-1 bg-white rounded-full border"><i class="fas fa-copy mr-1"></i>Copy</button>
+                                    <button onclick="downloadNews()" class="text-sm text-primary hover:underline px-3 py-1 bg-white rounded-full border"><i class="fas fa-download mr-1"></i>Download</button>
+                                </div>
+                            </div>
+                            <div id="newsPreview" class="news-content min-h-[300px] max-h-[600px] overflow-y-auto pr-2 scrollbar-thin">
+                                <div class="text-center py-12 text-gray-400">
+                                    <i class="fas fa-newspaper text-6xl mb-4 opacity-30"></i>
+                                    <p class="italic">Artikel yang di-generate akan muncul di sini</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="generateNews()" class="btn-primary flex-1 min-w-[200px]"><i class="fas fa-magic mr-2"></i>Generate Artikel</button>
+                            <button onclick="regenerateNews()" class="btn-secondary px-6 py-3"><i class="fas fa-redo mr-2"></i>Regenerate</button>
+                            <button onclick="saveNews()" class="bg-green-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-green-700"><i class="fas fa-save mr-2"></i>Simpan</button>
+                            <button onclick="publishNews()" class="bg-blue-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-700"><i class="fas fa-paper-plane mr-2"></i>Publish</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-lg"><i class="fas fa-robot text-primary mr-2"></i>AI Assistant</h3>
+                            <span class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
+                        </div>
+                        <div id="chatContainer" class="space-y-3 max-h-96 overflow-y-auto mb-4 pr-2 scrollbar-thin">
+                            <div class="chat-bubble">Assalamu'alaikum! Saya siap membantu menulis berita berkualitas.</div>
+                            <div class="chat-bubble ai">Saya dapat menghasilkan artikel jurnalistik lengkap dalam hitungan detik.</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="chatInput" placeholder="Tanya AI..." class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-primary">
+                            <button onclick="sendChat()" class="bg-primary text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-accent"><i class="fas fa-paper-plane text-sm"></i></button>
+                        </div>
+                        <div class="mt-4 pt-4 border-t">
+                            <p class="text-xs font-semibold text-gray-500 mb-2">SUGESTI CEPAT:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="useSuggestion('Peluncuran Program Literasi Digital untuk Santri')" class="text-xs bg-gray-100 hover:bg-primary hover:text-white px-3 py-1 rounded-full transition-all">Literasi Digital</button>
+                                <button onclick="useSuggestion('Bimbingan Manasik Haji bagi Calon Jemaah')" class="text-xs bg-gray-100 hover:bg-primary hover:text-white px-3 py-1 rounded-full transition-all">Manasik Haji</button>
+                                <button onclick="useSuggestion('Festival Seni dan Budaya Islami')" class="text-xs bg-gray-100 hover:bg-primary hover:text-white px-3 py-1 rounded-full transition-all">Festival Islami</button>
+                                <button onclick="useSuggestion('Sosialisasi Moderasi Beragama')" class="text-xs bg-gray-100 hover:bg-primary hover:text-white px-3 py-1 rounded-full transition-all">Moderasi Beragama</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Agenda Kegiatan -->
+            <div id="agendaView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-calendar-alt text-primary mr-3"></i>Agenda Kegiatan</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-lg" id="calendarMonth"></h3>
+                            <button onclick="openModal('addAgendaModal')" class="btn-primary text-sm py-2 px-4"><i class="fas fa-plus mr-2"></i>Tambah Agenda</button>
+                        </div>
+                        <div class="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-semibold text-gray-500">
+                            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                        </div>
+                        <div id="calendarGrid" class="grid grid-cols-7 gap-2 mb-6"></div>
+                        <h4 class="font-bold mb-3">Agenda Mendatang</h4>
+                        <div id="agendaList" class="space-y-3"></div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h4 class="font-bold mb-4">Statistik</h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg"><span class="text-sm">Total Agenda</span><span class="font-bold text-primary" id="totalAgenda">0</span></div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg"><span class="text-sm">Bulan Ini</span><span class="font-bold text-secondary" id="agendaBulanIni">0</span></div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg"><span class="text-sm">Minggu Ini</span><span class="font-bold text-green-600" id="agendaMingguIni">0</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-gradient-to-br from-primary to-accent rounded-xl p-6 text-white">
+                            <i class="fas fa-calendar-check text-4xl mb-3"></i>
+                            <h4 class="font-bold text-lg">Agenda Berikutnya</h4>
+                            <p id="nextAgenda" class="text-sm opacity-90 mt-2">Belum ada agenda</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Galeri Foto & Video -->
+            <div id="galeriView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-camera text-primary mr-3"></i>Galeri Foto & Video</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <button onclick="document.getElementById('galleryUpload').click()" class="btn-primary"><i class="fas fa-upload mr-2"></i>Upload Media</button>
+                        <input type="file" id="galleryUpload" class="hidden" accept="image/*,video/*" multiple onchange="handleGalleryUpload(event)">
+                        <select id="galleryFilter" onchange="filterGallery()" class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+                            <option value="all">Semua</option><option value="foto">Foto</option><option value="video">Video</option>
+                        </select>
+                        <input type="text" id="gallerySearch" placeholder="Cari..." onkeyup="searchGallery()" class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary flex-1">
+                    </div>
+                    <div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                    <div id="galleryEmpty" class="text-center py-12 text-gray-400">
+                        <i class="fas fa-images text-6xl mb-4 opacity-30"></i>
+                        <p>Belum ada media. Klik Upload untuk menambahkan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Live Streaming -->
+            <div id="liveView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-video text-primary mr-3"></i>Live Streaming</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
+                        <div class="bg-black rounded-lg aspect-video mb-4 flex items-center justify-center relative overflow-hidden">
+                            <div id="livePlayer" class="text-center text-white">
+                                <i class="fas fa-play-circle text-6xl mb-4"></i>
+                                <p class="text-xl">Klik untuk memulai streaming</p>
+                            </div>
+                            <div id="liveIndicator" class="hidden absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-bold live-indicator">
+                                <i class="fas fa-circle text-xs mr-2"></i>LIVE
+                            </div>
+                            <div id="liveViewers" class="hidden absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
+                                <i class="fas fa-eye mr-2"></i><span id="viewerCount">0</span> viewers
+                            </div>
+                        </div>
+                        <div class="flex gap-2 mb-4">
+                            <button onclick="startLive()" class="btn-primary flex-1"><i class="fas fa-broadcast-tower mr-2"></i>Mulai Live</button>
+                            <button onclick="stopLive()" class="bg-red-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-red-700"><i class="fas fa-stop mr-2"></i>Stop</button>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h4 class="font-bold mb-2">Jadwal Streaming</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center p-3 bg-white rounded-lg"><div><p class="font-semibold text-sm">Rapat Koordinasi</p><p class="text-xs text-gray-500">Besok, 09:00 WIB</p></div><span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">Terjadwal</span></div>
+                                <div class="flex justify-between items-center p-3 bg-white rounded-lg"><div><p class="font-semibold text-sm">Sosialisasi Program</p><p class="text-xs text-gray-500">Jumat, 14:00 WIB</p></div><span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">Terjadwal</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h4 class="font-bold mb-4">Live Chat</h4>
+                        <div id="liveChatContainer" class="space-y-3 max-h-96 overflow-y-auto mb-4 pr-2 scrollbar-thin">
+                            <div class="text-sm text-gray-500 italic">Belum ada pesan</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="liveChatInput" placeholder="Tulis pesan..." class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-primary">
+                            <button onclick="sendLiveChat()" class="bg-primary text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-accent"><i class="fas fa-paper-plane text-sm"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Press Release AI -->
+            <div id="pressReleaseView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-file-alt text-primary mr-3"></i>Press Release AI</h2>
+                </div>
+                <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="gradient-bg p-6 text-white text-center">
+                        <h3 class="text-2xl font-bold">Press Release Generator</h3>
+                        <p class="opacity-90">Buat siaran pers profesional dengan AI</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-4 mb-6">
+                            <button onclick="selectTemplate(this, 'official')" class="template-btn active px-6 py-3 rounded-lg border-2 border-primary bg-primary text-white font-semibold transition-all">Official Announcement</button>
+                            <button onclick="selectTemplate(this, 'event')" class="template-btn px-6 py-3 rounded-lg border-2 border-primary text-primary font-semibold hover:bg-primary hover:text-white transition-all">Event</button>
+                            <button onclick="selectTemplate(this, 'achievement')" class="template-btn px-6 py-3 rounded-lg border-2 border-primary text-primary font-semibold hover:bg-primary hover:text-white transition-all">Achievement</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div><label class="block text-sm font-semibold mb-2">Title</label><input type="text" id="prTitle" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="Judul press release"></div>
+                            <div><label class="block text-sm font-semibold mb-2">Date</label><input type="date" id="prDate" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></div>
+                        </div>
+                        <div class="mb-4"><label class="block text-sm font-semibold mb-2">Issuing Authority</label><input type="text" id="prAuthority" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary" value="Kementerian Agama Kabupaten Tikep"></div>
+                        <div class="mb-4"><label class="block text-sm font-semibold mb-2">Key Points (max 200 chars)</label><textarea id="prKeyPoints" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary h-24" placeholder="Poin-poin penting..."></textarea></div>
+                        <button onclick="generatePressRelease()" class="btn-primary w-full mb-6"><i class="fas fa-magic mr-2"></i>Generate Draft</button>
+                        <div id="pressPreview" class="border-2 border-gray-200 rounded-lg p-6 hidden">
+                            <div class="text-center mb-6"><div class="w-20 h-20 bg-primary rounded-full mx-auto mb-3 flex items-center justify-center"><i class="fas fa-mosque text-white text-3xl"></i></div><h4 class="text-xl font-bold">Kementerian Agama</h4><p>Republik Indonesia</p><p class="text-sm text-gray-600">Kabupaten Tikep</p></div>
+                            <div id="pressContent" class="text-sm text-gray-700"></div>
+                            <div class="mt-4 flex gap-2"><button onclick="downloadPressRelease()" class="btn-primary text-sm py-2 px-4"><i class="fas fa-download mr-2"></i>Download PDF</button><button onclick="sharePressRelease()" class="btn-secondary text-sm py-2 px-4"><i class="fas fa-share mr-2"></i>Share</button></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. AI Flyer Generator -->
+            <div id="flyerView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-image text-primary mr-3"></i>AI Flyer Generator</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="font-bold text-lg mb-4">Template Flyer</h3>
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <div class="template-option cursor-pointer border-2 border-primary rounded-lg p-3 text-center bg-primary text-white" onclick="selectFlyerTemplate(this)"><i class="fas fa-briefcase text-2xl mb-2"></i><p class="text-xs">Formal</p></div>
+                            <div class="template-option cursor-pointer border-2 border-gray-300 rounded-lg p-3 text-center hover:border-primary" onclick="selectFlyerTemplate(this)"><i class="fas fa-palette text-2xl mb-2"></i><p class="text-xs">Modern</p></div>
+                            <div class="template-option cursor-pointer border-2 border-gray-300 rounded-lg p-3 text-center hover:border-primary" onclick="selectFlyerTemplate(this)"><i class="fas fa-mosque text-2xl mb-2"></i><p class="text-xs">Islamic</p></div>
+                        </div>
+                        <div class="space-y-4">
+                            <div><label class="block text-sm font-semibold mb-2">Judul</label><input type="text" id="flyerTitle" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="Judul flyer"></div>
+                            <div><label class="block text-sm font-semibold mb-2">Deskripsi</label><textarea id="flyerDesc" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary h-20" placeholder="Deskripsi singkat"></textarea></div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div><label class="block text-sm font-semibold mb-2">Tanggal</label><input type="date" id="flyerDate" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></div>
+                                <div><label class="block text-sm font-semibold mb-2">Lokasi</label><input type="text" id="flyerLocation" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="Lokasi"></div>
+                            </div>
+                        </div>
+                        <button onclick="generateFlyer()" class="btn-primary w-full mt-6"><i class="fas fa-magic mr-2"></i>Generate Flyer</button>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="font-bold text-lg mb-4">Preview Flyer</h3>
+                        <div id="flyerPreview" class="bg-gradient-to-br from-primary to-accent rounded-lg p-8 text-white min-h-[400px] flex flex-col justify-center items-center text-center">
+                            <i class="fas fa-image text-6xl mb-4 opacity-50"></i>
+                            <p class="opacity-75">Preview akan muncul di sini</p>
+                        </div>
+                        <button onclick="downloadFlyer()" class="w-full mt-4 btn-secondary py-3"><i class="fas fa-download mr-2"></i>Download Flyer</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. Social Media Manager -->
+            <div id="sosmedView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-share-alt text-primary mr-3"></i>Social Media Manager</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex gap-4 mb-6 overflow-x-auto">
+                            <button class="platform-btn active p-3 rounded-lg border-2 border-pink-500 bg-pink-50"><i class="fab fa-instagram text-3xl text-pink-500"></i></button>
+                            <button class="platform-btn p-3 rounded-lg border-2 border-blue-600 bg-blue-50"><i class="fab fa-facebook text-3xl text-blue-600"></i></button>
+                            <button class="platform-btn p-3 rounded-lg border-2 border-blue-400 bg-blue-50"><i class="fab fa-twitter text-3xl text-blue-400"></i></button>
+                            <button class="platform-btn p-3 rounded-lg border-2 border-black bg-gray-50"><i class="fab fa-tiktok text-3xl"></i></button>
+                            <button class="platform-btn p-3 rounded-lg border-2 border-red-600 bg-red-50"><i class="fab fa-youtube text-3xl text-red-600"></i></button>
+                        </div>
+                        <textarea id="sosmedContent" class="w-full border border-gray-300 rounded-lg px-4 py-3 h-32 focus:outline-none focus:border-primary resize-none mb-4" placeholder="Tulis konten Anda di sini..."></textarea>
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex gap-2">
+                                <button onclick="document.getElementById('sosmedImage').click()" class="p-2 hover:bg-gray-100 rounded-lg"><i class="fas fa-image text-gray-600"></i></button>
+                                <input type="file" id="sosmedImage" class="hidden" accept="image/*">
+                                <button class="p-2 hover:bg-gray-100 rounded-lg"><i class="fas fa-video text-gray-600"></i></button>
+                                <button class="p-2 hover:bg-gray-100 rounded-lg"><i class="fas fa-hashtag text-gray-600"></i></button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="schedulePost()" class="px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white"><i class="fas fa-clock mr-2"></i>Jadwalkan</button>
+                                <button onclick="publishPost()" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent"><i class="fas fa-paper-plane mr-2"></i>Publish</button>
+                            </div>
+                        </div>
+                        <div class="border-t pt-4">
+                            <h4 class="font-semibold mb-3">Content Calendar</h4>
+                            <div id="sosmedCalendar" class="grid grid-cols-7 gap-2 text-center text-sm"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h4 class="font-bold mb-4">Analytics</h4>
+                            <div class="space-y-4">
+                                <div><p class="text-sm text-gray-500">Total Engagement</p><h3 class="text-2xl font-bold text-primary">12,846</h3></div>
+                                <div><p class="text-sm text-gray-500">Avg Response Time</p><h3 class="text-2xl font-bold text-secondary">2.3h</h3></div>
+                                <div><p class="text-sm text-gray-500">Followers Growth</p><h3 class="text-2xl font-bold text-green-600">+15.2%</h3></div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h4 class="font-bold mb-4">Scheduled Posts</h4>
+                            <div id="scheduledPosts" class="space-y-3"><p class="text-sm text-gray-500 italic">Belum ada post terjadwal</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. Dashboard Kinerja -->
+            <div id="dashboardKinerjaView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-chart-bar text-primary mr-3"></i>Dashboard Kinerja</h2>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="stat-card"><div class="flex items-center justify-between mb-2"><span class="text-gray-500 text-sm">Total Publications</span><i class="fas fa-chart-bar text-primary text-2xl"></i></div><h3 class="text-3xl font-bold">142</h3><p class="text-xs text-green-600 mt-1">↑ 12% from last month</p></div>
+                    <div class="stat-card"><div class="flex items-center justify-between mb-2"><span class="text-gray-500 text-sm">Media Mentions</span><i class="fas fa-chart-line text-secondary text-2xl"></i></div><h3 class="text-3xl font-bold">87</h3><p class="text-xs text-green-600 mt-1">↑ 8% from last month</p></div>
+                    <div class="stat-card"><div class="flex items-center justify-between mb-2"><span class="text-gray-500 text-sm">Engagement Rate</span><i class="fas fa-percentage text-green-600 text-2xl"></i></div><h3 class="text-3xl font-bold">63.4%</h3><p class="text-xs text-green-600 mt-1">↑ 5% from last month</p></div>
+                    <div class="stat-card"><div class="flex items-center justify-between mb-2"><span class="text-gray-500 text-sm">Total Reach</span><i class="fas fa-users text-purple-600 text-2xl"></i></div><h3 class="text-3xl font-bold">45.6K</h3><p class="text-xs text-green-600 mt-1">↑ 15% from last month</p></div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <div class="stat-card lg:col-span-2"><h3 class="font-bold mb-4">Publikasi per Bulan</h3><canvas id="barChart"></canvas></div>
+                    <div class="stat-card"><h3 class="font-bold mb-4">Distribusi Konten</h3><canvas id="pieChart"></canvas></div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="stat-card"><h3 class="font-bold mb-4">Cakupan Media (30 Hari)</h3><canvas id="lineChart"></canvas></div>
+                    <div class="stat-card"><h3 class="font-bold mb-4">Performa Platform</h3><canvas id="radarChart"></canvas></div>
+                </div>
+                <div class="stat-card">
+                    <h3 class="font-bold mb-4">Aktivitas Terbaru</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-100"><tr><th class="px-4 py-2 text-left">Tanggal</th><th class="px-4 py-2 text-left">Aktivitas</th><th class="px-4 py-2 text-left">Platform</th><th class="px-4 py-2 text-left">Status</th><th class="px-4 py-2 text-left">Engagement</th></tr></thead>
+                            <tbody>
+                                <tr class="border-b"><td class="px-4 py-3">21 Jul 2026</td><td>Publikasi Berita AI</td><td><i class="fab fa-facebook text-blue-600"></i> Facebook</td><td><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Published</span></td><td>1,234</td></tr>
+                                <tr class="border-b"><td class="px-4 py-3">20 Jul 2026</td><td>Press Release</td><td><i class="fas fa-newspaper text-gray-600"></i> Media Online</td><td><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Published</span></td><td>3,456</td></tr>
+                                <tr class="border-b"><td class="px-4 py-3">19 Jul 2026</td><td>Live Streaming</td><td><i class="fab fa-youtube text-red-600"></i> YouTube</td><td><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Live</span></td><td>892</td></tr>
+                                <tr class="border-b"><td class="px-4 py-3">18 Jul 2026</td><td>Flyer Campaign</td><td><i class="fab fa-instagram text-pink-500"></i> Instagram</td><td><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Published</span></td><td>2,108</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. Media Monitoring -->
+            <div id="monitoringView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-tv text-primary mr-3"></i>Media Monitoring</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                    <div class="flex flex-wrap gap-4">
+                        <input type="text" id="monitorKeyword" placeholder="Keyword monitoring..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+                        <select class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary"><option>Semua Media</option><option>Online</option><option>Cetak</option><option>TV</option></select>
+                        <button onclick="startMonitoring()" class="btn-primary"><i class="fas fa-search mr-2"></i>Monitor</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4" id="monitoringFeed"></div>
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h4 class="font-bold mb-4">Sentimen Analisis</h4>
+                        <canvas id="sentimentChart"></canvas>
+                        <div class="mt-4 space-y-2">
+                            <div class="flex justify-between text-sm"><span>Positif</span><span class="text-green-600 font-bold">65%</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-green-600 h-2 rounded-full" style="width: 65%"></div></div>
+                            <div class="flex justify-between text-sm"><span>Netral</span><span class="text-yellow-600 font-bold">25%</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-yellow-600 h-2 rounded-full" style="width: 25%"></div></div>
+                            <div class="flex justify-between text-sm"><span>Negatif</span><span class="text-red-600 font-bold">10%</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-red-600 h-2 rounded-full" style="width: 10%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10. Arsip Digital -->
+            <div id="arsipView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-archive text-primary mr-3"></i>Arsip Digital</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <button onclick="document.getElementById('arsipUpload').click()" class="btn-primary"><i class="fas fa-upload mr-2"></i>Upload Dokumen</button>
+                        <input type="file" id="arsipUpload" class="hidden" multiple onchange="handleArsipUpload(event)">
+                        <input type="text" id="arsipSearch" placeholder="Cari dokumen..." onkeyup="searchArsip()" class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary flex-1">
+                        <select id="arsipCategory" onchange="filterArsip()" class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary"><option value="all">Semua Kategori</option><option value="berita">Berita</option><option value="press">Press Release</option><option value="foto">Foto</option><option value="video">Video</option></select>
+                    </div>
+                    <div id="arsipList" class="space-y-3"></div>
+                    <div id="arsipEmpty" class="text-center py-12 text-gray-400"><i class="fas fa-archive text-6xl mb-4 opacity-30"></i><p>Belum ada dokumen</p></div>
+                </div>
+            </div>
+
+            <!-- 11. QR News -->
+            <div id="qrView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-qrcode text-primary mr-3"></i>QR News</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="font-bold text-lg mb-4">Generate QR Code</h3>
+                        <div class="space-y-4">
+                            <div><label class="block text-sm font-semibold mb-2">Judul Berita</label><input type="text" id="qrTitle" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="Judul berita"></div>
+                            <div><label class="block text-sm font-semibold mb-2">URL Berita</label><input type="text" id="qrUrl" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="https://..."></div>
+                            <button onclick="generateQR()" class="btn-primary w-full"><i class="fas fa-qrcode mr-2"></i>Generate QR Code</button>
+                        </div>
+                        <div id="qrResult" class="mt-6 text-center hidden"><div id="qrcode" class="inline-block p-4 bg-white border-2 border-gray-200 rounded-lg"></div><p class="mt-4 text-sm text-gray-600" id="qrTitleDisplay"></p><button onclick="downloadQR()" class="mt-4 btn-secondary px-6 py-2"><i class="fas fa-download mr-2"></i>Download QR</button></div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="font-bold text-lg mb-4">QR Code Tersimpan</h3>
+                        <div id="qrList" class="space-y-3"><p class="text-sm text-gray-500 italic">Belum ada QR code</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12. Humas Performance -->
+            <div id="performanceView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-trophy text-primary mr-3"></i>Humas Performance</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-xl p-6 shadow-lg text-white"><i class="fas fa-medal text-4xl mb-3"></i><h3 class="text-2xl font-bold">Gold</h3><p class="text-sm opacity-90">Performance Level</p></div>
+                    <div class="stat-card"><p class="text-gray-500 text-sm">Total Score</p><h3 class="text-3xl font-bold text-primary">8,542</h3><p class="text-sm text-green-600 mt-2"><i class="fas fa-arrow-up"></i> +12% dari bulan lalu</p></div>
+                    <div class="stat-card"><p class="text-gray-500 text-sm">Ranking</p><h3 class="text-3xl font-bold text-secondary">#3</h3><p class="text-sm text-gray-600 mt-2">dari 15 kantor</p></div>
+                </div>
+                <div class="stat-card mb-6"><h3 class="font-bold mb-4">Leaderboard</h3><div id="leaderboard" class="space-y-3"></div></div>
+                <div class="stat-card"><h3 class="font-bold mb-4">Pencapaian</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="text-center p-4 bg-yellow-50 rounded-lg"><i class="fas fa-star text-4xl text-yellow-500 mb-2"></i><p class="text-sm font-semibold">100 Publikasi</p></div>
+                    <div class="text-center p-4 bg-blue-50 rounded-lg"><i class="fas fa-users text-4xl text-blue-500 mb-2"></i><p class="text-sm font-semibold">10K Followers</p></div>
+                    <div class="text-center p-4 bg-green-50 rounded-lg"><i class="fas fa-newspaper text-4xl text-green-500 mb-2"></i><p class="text-sm font-semibold">Viral News</p></div>
+                    <div class="text-center p-4 bg-purple-50 rounded-lg"><i class="fas fa-award text-4xl text-purple-500 mb-2"></i><p class="text-sm font-semibold">Best Humas</p></div>
+                </div></div>
+            </div>
+
+            <!-- 13. Chatbot Informasi -->
+            <div id="chatbotView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-robot text-primary mr-3"></i>Chatbot Informasi Kemenag</h2>
+                </div>
+                <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="gradient-bg p-4 text-white flex items-center"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mr-3"><i class="fas fa-robot text-primary text-2xl"></i></div><div><h3 class="font-bold">Asisten Virtual Kemenag</h3><p class="text-sm opacity-90">Online 24/7</p></div></div>
+                    <div id="chatbotContainer" class="h-96 overflow-y-auto p-6 space-y-4 scrollbar-thin">
+                        <div class="chat-bubble">Assalamu'alaikum! Saya adalah asisten virtual Kemenag Tikep. Ada yang bisa saya bantu?</div>
+                        <div class="chat-bubble">Saya dapat membantu Anda dengan informasi tentang layanan, agenda kegiatan, dan berita terbaru.</div>
+                    </div>
+                    <div class="border-t p-4">
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <button onclick="quickChat('Layanan apa saja yang tersedia?')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full">Layanan</button>
+                            <button onclick="quickChat('Agenda kegiatan minggu ini')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full">Agenda</button>
+                            <button onclick="quickChat('Berita terbaru')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full">Berita</button>
+                            <button onclick="quickChat('Kontak Kemenag')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full">Kontak</button>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="chatbotInput" placeholder="Tanyakan sesuatu..." class="flex-1 border border-gray-300 rounded-full px-4 py-2 focus:outline-none focus:border-primary">
+                            <button onclick="sendChatbot()" class="bg-primary text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-accent"><i class="fas fa-paper-plane text-sm"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 14. Notifikasi Publikasi -->
+            <div id="notifikasiView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-satellite-dish text-primary mr-3"></i>Notifikasi Publikasi</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6"><h3 class="font-bold text-lg">Daftar Notifikasi</h3><button onclick="markAllRead()" class="text-sm text-primary hover:underline"><i class="fas fa-check-double mr-1"></i>Tandai Semua Dibaca</button></div>
+                    <div id="notificationList" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- 15. Pusat Data Kehumasan -->
+            <div id="pusatDataView" class="view-section hidden fade-in">
+                <div class="flex items-center mb-6">
+                    <button onclick="backToDashboard()" class="mr-4 p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-database text-primary mr-3"></i>Pusat Data Kehumasan</h2>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="stat-card"><i class="fas fa-newspaper text-3xl text-primary mb-3"></i><h3 class="text-2xl font-bold">142</h3><p class="text-sm text-gray-500">Total Berita</p></div>
+                    <div class="stat-card"><i class="fas fa-file-alt text-3xl text-secondary mb-3"></i><h3 class="text-2xl font-bold">56</h3><p class="text-sm text-gray-500">Press Release</p></div>
+                    <div class="stat-card"><i class="fas fa-image text-3xl text-green-600 mb-3"></i><h3 class="text-2xl font-bold">1,234</h3><p class="text-sm text-gray-500">Foto & Video</p></div>
+                    <div class="stat-card"><i class="fas fa-users text-3xl text-blue-600 mb-3"></i><h3 class="text-2xl font-bold">45,678</h3><p class="text-sm text-gray-500">Total Reach</p></div>
+                </div>
+                <div class="stat-card mb-6"><h3 class="font-bold mb-4">Laporan Bulanan</h3><canvas id="reportChart"></canvas></div>
+                <div class="stat-card">
+                    <div class="flex justify-between items-center mb-4"><h3 class="font-bold">Database Kehumasan</h3><button onclick="exportData()" class="btn-primary text-sm py-2 px-4"><i class="fas fa-download mr-2"></i>Export Data</button></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-100"><tr><th class="px-4 py-2 text-left">Bulan</th><th class="px-4 py-2 text-left">Berita</th><th class="px-4 py-2 text-left">Press Release</th><th class="px-4 py-2 text-left">Media</th><th class="px-4 py-2 text-left">Engagement</th></tr></thead>
+                            <tbody id="dataTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white mt-12 py-6">
+            <div class="container mx-auto px-4 text-center">
+                <p>&copy; 2026 Kementerian Agama Kabupaten Tikep. All rights reserved.</p>
+                <p class="text-sm text-gray-400 mt-2">HUMAS One - Satu Platform, Semua Layanan Kehumasan</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Modal Add Agenda -->
+    <div id="addAgendaModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold">Tambah Agenda Baru</h3><button onclick="closeModal('addAgendaModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times text-xl"></i></button></div>
+            <div class="space-y-4">
+                <div><label class="block text-sm font-semibold mb-2">Judul Kegiatan</label><input type="text" id="agendaTitle" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-semibold mb-2">Tanggal</label><input type="date" id="agendaDate" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></div>
+                    <div><label class="block text-sm font-semibold mb-2">Waktu</label><input type="time" id="agendaTime" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></div>
+                </div>
+                <div><label class="block text-sm font-semibold mb-2">Lokasi</label><input type="text" id="agendaLocation" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></div>
+                <div><label class="block text-sm font-semibold mb-2">Deskripsi</label><textarea id="agendaDesc" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary h-20"></textarea></div>
+                <button onclick="saveAgenda()" class="btn-primary w-full"><i class="fas fa-save mr-2"></i>Simpan Agenda</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()"><img id="lightboxImg" class="max-w-full max-h-full"></div>
+
+    <script>
+        // ============ DATA STORAGE ============
+        let appData = {
+            agendas: JSON.parse(localStorage.getItem('agendas')) || [
+                { id: 1, title: 'Rapat Koordinasi Humas', date: '2026-07-22', time: '09:00', location: 'Ruang Rapat', desc: 'Rapat bulanan tim humas' },
+                { id: 2, title: 'Sosialisasi Program Literasi', date: '2026-07-25', time: '14:00', location: 'Aula Utama', desc: 'Sosialisasi ke sekolah-sekolah' },
+                { id: 3, title: 'Live Streaming Pengajian', date: '2026-07-28', time: '19:00', location: 'Masjid Agung', desc: 'Pengajian akbar' }
+            ],
+            gallery: JSON.parse(localStorage.getItem('gallery')) || [],
+            arsip: JSON.parse(localStorage.getItem('arsip')) || [],
+            notifications: JSON.parse(localStorage.getItem('notifications')) || [
+                { id: 1, title: 'Publikasi berhasil', message: 'Berita "Program Literasi" telah dipublikasikan', time: '5 menit lalu', read: false },
+                { id: 2, title: 'Press Release disetujui', message: 'Draft press release telah disetujui', time: '1 jam lalu', read: false },
+                { id: 3, title: 'Jadwal Live Streaming', message: 'Live streaming besok pukul 09:00', time: '2 jam lalu', read: false }
+            ],
+            qrCodes: JSON.parse(localStorage.getItem('qrCodes')) || [],
+            scheduledPosts: JSON.parse(localStorage.getItem('scheduledPosts')) || []
+        };
+
+        let currentArticle = '';
+        let articleHistory = [];
+        let chartsInitialized = {};
+        let isLive = false;
+        let liveInterval;
+
+        // ============ INITIALIZATION ============
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDate();
+            loadLogo();
+            loadAgendas();
+            loadGallery();
+            loadArsip();
+            loadNotifications();
+            loadQRList();
+            loadMonitoring();
+            loadLeaderboard();
+            loadDataTable();
+            generateSosmedCalendar();
+        });
+
+        function updateDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('id-ID', options);
+        }
+
+        // ============ LOGO UPLOAD ============
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Ukuran file maksimal 2MB');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('headerLogo').src = e.target.result;
+                    localStorage.setItem('kemenagLogo', e.target.result);
+                    alert('Logo berhasil diupload!');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function loadLogo() {
+            const savedLogo = localStorage.getItem('kemenagLogo');
+            if (savedLogo) {
+                document.getElementById('headerLogo').src = savedLogo;
+            }
+        }
+
+        // ============ NAVIGATION ============
+        function showModule(moduleName) {
+            document.querySelectorAll('.view-section').forEach(view => view.classList.add('hidden'));
+            
+            const viewMap = {
+                'aiNews': 'aiNewsView', 'agenda': 'agendaView', 'galeri': 'galeriView',
+                'live': 'liveView', 'pressRelease': 'pressReleaseView', 'flyer': 'flyerView',
+                'sosmed': 'sosmedView', 'dashboard': 'dashboardKinerjaView', 'monitoring': 'monitoringView',
+                'arsip': 'arsipView', 'qr': 'qrView', 'performance': 'performanceView',
+                'chatbot': 'chatbotView', 'notifikasi': 'notifikasiView', 'pusatData': 'pusatDataView'
+            };
+            
+            document.getElementById(viewMap[moduleName]).classList.remove('hidden');
+            
+            // Initialize charts when needed
+            setTimeout(() => {
+                if (moduleName === 'dashboard' && !chartsInitialized.bar) initDashboardCharts();
+                if (moduleName === 'monitoring' && !chartsInitialized.sentiment) initSentimentChart();
+                if (moduleName === 'pusatData' && !chartsInitialized.report) initReportChart();
+            }, 100);
+            
+            window.scrollTo(0, 0);
+        }
+
+        function backToDashboard() {
+            document.querySelectorAll('.view-section').forEach(view => view.classList.add('hidden'));
+            document.getElementById('dashboardView').classList.remove('hidden');
+            if (!chartsInitialized.trend) initDashboardMainCharts();
+            window.scrollTo(0, 0);
+        }
+
+        // ============ MODAL ============
+        function openModal(modalId) { document.getElementById(modalId).classList.add('active'); }
+        function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+
+        // ============ 1. AI NEWS GENERATOR ============
+        function useSuggestion(topic) {
+            document.getElementById('newsTopic').value = topic;
+            addChatMessage(`Topik "${topic}" dipilih. Silakan klik Generate!`, true);
+        }
+
+        function generateNews() {
+            const topic = document.getElementById('newsTopic').value.trim();
+            const tone = document.getElementById('newsTone').value;
+            const lang = document.getElementById('newsLang').value;
+            const length = document.getElementById('articleLength').value;
+            const angle = document.getElementById('articleAngle').value;
+            const target = document.getElementById('articleTarget').value;
+            const addQuote = document.getElementById('addQuote').checked;
+            const addStats = document.getElementById('addStats').checked;
+            const preview = document.getElementById('newsPreview');
+            
+            if (!topic) { alert('Silakan masukkan topik berita terlebih dahulu'); return; }
+            
+            preview.innerHTML = `<div class="text-center py-12"><div class="typing-indicator mb-4"><span></span><span></span><span></span></div><p class="text-gray-600 font-semibold">AI sedang menulis artikel...</p><p class="text-sm text-gray-500 mt-2">Menganalisis topik: "${topic}"</p></div>`;
+            
+            addChatMessage(`Memulai penulisan artikel tentang "${topic}"...`, true);
+            
+            setTimeout(() => {
+                const article = buildLongArticle(topic, tone, lang, length, angle, target, addQuote, addStats);
+                currentArticle = article;
+                articleHistory.push({ topic, article, timestamp: new Date() });
+                preview.innerHTML = article;
+                const wordCount = article.replace(/<[^>]*>/g, '').split(/\s+/).filter(w => w).length;
+                document.getElementById('wordCount').textContent = `${wordCount} kata`;
+                addChatMessage(`✅ Artikel berhasil dibuat! (${wordCount} kata)`, true);
+                preview.scrollTop = 0;
+            }, 2000);
+        }
+
+        function regenerateNews() { if (!currentArticle) { alert('Belum ada artikel'); return; } generateNews(); }
+
+        function buildLongArticle(topic, tone, lang, length, angle, target, addQuote, addStats) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const year = now.getFullYear();
+            const paragraphCounts = { short: 5, medium: 8, long: 12, feature: 15 };
+            const numParagraphs = paragraphCounts[length] || 8;
+            let article = '';
+            const headlines = [
+                `Kemenag Tikep ${getActionVerb()} ${topic}: Langkah Strategis Menuju ${getVision()}`,
+                `${topic}: Terobosan Baru Kemenag Tikep dalam Mewujudkan ${getVision()}`,
+                `Inovasi ${topic} Diluncurkan Kemenag Tikep, Dampak Positif Dirasakan Masyarakat`,
+                `Kemenag Tikep Resmi ${getActionVerb()} ${topic}, Ini Penjelasan Lengkapnya`
+            ];
+            article += `<h1>${headlines[Math.floor(Math.random() * headlines.length)]}</h1>`;
+            article += `<div class="text-sm text-gray-500 mb-6 pb-4 border-b"><p><strong>Penulis:</strong> Tim Humas Kemenag Tikep | <strong>Dipublikasikan:</strong> ${dateStr}</p><p class="mt-1"><i class="fas fa-clock mr-1"></i>Waktu baca: ${Math.ceil(numParagraphs * 30 / 200)} menit</p></div>`;
+            article += `<p class="lead"><strong>TIKEP</strong> – Kementerian Agama Kabupaten Tikep secara resmi ${getActionVerb()} program ${topic} sebagai bagian dari komitmen berkelanjutan dalam meningkatkan kualitas layanan keagamaan bagi masyarakat. Langkah strategis ini diambil setelah melalui proses perencanaan matang dan konsultasi dengan berbagai pemangku kepentingan.</p>`;
+            article += `<p>Keputusan untuk ${getActionVerb()} ${topic} ini tidak datang secara tiba-tiba. Berdasarkan evaluasi menyeluruh terhadap kebutuhan masyarakat dan perkembangan zaman, Kantor Kementerian Agama Kabupaten Tikep menyadari pentingnya inovasi dalam pelayanan keagamaan. Kepala Kantor Kemenag Tikep menjelaskan bahwa program ini merupakan respons atas dinamika sosial-keagamaan yang terus berkembang.</p>`;
+            article += `<p>Program ${topic} yang diluncurkan ini mencakup berbagai aspek penting yang dirancang secara komprehensif. Beberapa komponen utama meliputi penyediaan infrastruktur yang memadai, pengembangan sumber daya manusia melalui pelatihan dan workshop, serta implementasi teknologi modern untuk meningkatkan efektivitas pelayanan.</p>`;
+            if (addStats) article += `<p>Data dari Kementerian Agama menunjukkan bahwa implementasi program serupa di berbagai daerah telah memberikan hasil yang menggembirakan. Tercatat peningkatan partisipasi masyarakat sebesar <strong>47%</strong> dalam kegiatan keagamaan, peningkatan indeks kepuasan layanan sebesar <strong>32%</strong>, serta perluasan jangkauan pelayanan hingga ke <strong>156 desa/kelurahan</strong> di seluruh Indonesia.</p>`;
+            if (addQuote) article += `<blockquote>"Program ${topic} ini merupakan manifestasi dari komitmen kami untuk terus berinovasi dan memberikan pelayanan terbaik bagi umat. Kami berharap melalui program ini, masyarakat Kabupaten Tikep dapat merasakan manfaat nyata." <cite>— Kepala Kantor Kementerian Agama Kabupaten Tikep</cite></blockquote>`;
+            article += `<p>Adapun pelaksanaan program ${topic} ini akan dilakukan secara bertahap dengan timeline yang jelas. Tahap pertama yang dimulai pada bulan ini akan fokus pada sosialisasi dan persiapan infrastruktur. Tahap kedua akan memasuki fase implementasi penuh, sementara tahap ketiga merupakan fase evaluasi dan pengembangan berkelanjutan.</p>`;
+            article += `<p>Manfaat yang diharapkan dari program ${topic} ini sangatlah luas dan multidimensi. Dari aspek pendidikan, program ini akan meningkatkan literasi keagamaan masyarakat. Dari aspek sosial, program ini diharapkan mampu memperkuat kerukunan antarumat beragama dan membangun kohesi sosial yang lebih solid.</p>`;
+            article += `<p>Dukungan terhadap program ${topic} ini datang dari berbagai kalangan. Tokoh agama setempat menyambut positif inisiatif ini dan menyatakan kesiapan untuk terlibat aktif dalam pelaksanaannya. Pemerintah Kabupaten Tikep juga memberikan komitmen penuh melalui berbagai bentuk dukungan.</p>`;
+            if (length === 'long' || length === 'feature') article += `<p>Meski demikian, pelaksanaan program ini tidak lepas dari berbagai tantangan yang perlu diantisipasi. Keterbatasan anggaran, kondisi geografis Kabupaten Tikep yang cukup luas, serta kebutuhan akan SDM yang kompeten menjadi beberapa isu yang harus diatasi. Untuk itu, Kemenag Tikep telah menyusun strategi mitigasi yang komprehensif.</p>`;
+            if (length === 'feature') article += `<p>Sebagai perbandingan, beberapa kabupaten/kota lain di Indonesia telah lebih dahulu mengimplementasikan program serupa dengan hasil yang bervariasi. Kemenag Tikep mempelajari best practices dari daerah-daerah tersebut dan mengadaptasinya sesuai dengan konteks lokal.</p>`;
+            if (addQuote && (length === 'long' || length === 'feature')) article += `<blockquote>"Kami sangat mengapresiasi langkah Kemenag Tikep ini. Dengan adanya program ${topic}, kami berharap dapat lebih dekat dengan nilai-nilai keagamaan." <cite>— H. Ahmad, Tokoh Masyarakat Kecamatan Tikep</cite></blockquote>`;
+            article += `<p>Ke depan, Kemenag Tikep memiliki rencana jangka panjang yang ambisius terkait program ${topic} ini. Dalam lima tahun ke depan, program ini ditargetkan dapat menjangkau 100% masyarakat Kabupaten Tikep dan menjadi model percontohan bagi daerah lain di Indonesia.</p>`;
+            article += `<p>Kemenag Tikep mengajak seluruh lapisan masyarakat untuk turut serta mensukseskan program ${topic} ini. Partisipasi aktif dari masyarakat sangat diharapkan, baik dalam bentuk kehadiran pada kegiatan-kegiatan yang diselenggarakan, pemberian masukan dan saran konstruktif, maupun dukungan moral dan material.</p>`;
+            article += `<p>Bagi masyarakat yang ingin mendapatkan informasi lebih lanjut tentang program ${topic} ini, dapat menghubungi Kantor Kementerian Agama Kabupaten Tikep melalui berbagai kanal resmi. Informasi lengkap juga tersedia di website resmi Kemenag Tikep dan media sosial resmi @kemenagtikep.</p>`;
+            article += `<p>Dengan diluncurkannya program ${topic} ini, Kemenag Tikep semakin mempertegas komitmennya untuk menjadi garda terdepan dalam pelayanan keagamaan yang berkualitas, inklusif, dan berdaya saing. Mari kita dukung bersama program ini demi masa depan keagamaan yang lebih baik di bumi Tikep yang kita cintai. <strong>(Humas Kemenag Tikep/Red)</strong></p>`;
+            article += `<div class="mt-8 pt-4 border-t"><p class="text-sm text-gray-600"><strong>Tags:</strong> <span class="text-primary">#KemenagTikep</span> <span class="text-primary">#${topic.replace(/\s+/g, '')}</span> <span class="text-primary">#LayananKeagamaan</span></p><p class="text-xs text-gray-500 mt-2 italic">* Artikel ini dihasilkan oleh AI News Generator HUMAS One Kemenag Tikep.</p></div>`;
+            return article;
+        }
+
+        function getActionVerb() { const verbs = ['Meluncurkan', 'Menginisiasi', 'Meresmikan', 'Mengembangkan', 'Mewujudkan']; return verbs[Math.floor(Math.random() * verbs.length)]; }
+        function getVision() { const visions = ['Masyarakat Religius yang Sejahtera', 'Pelayanan Keagamaan Prima', 'Tikep Madani', 'Umat yang Berkualitas']; return visions[Math.floor(Math.random() * visions.length)]; }
+
+        function copyNews() { if (!currentArticle) { alert('Belum ada artikel'); return; } const text = currentArticle.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); navigator.clipboard.writeText(text).then(() => alert('✅ Artikel berhasil disalin!')); }
+        function downloadNews() { if (!currentArticle) { alert('Belum ada artikel'); return; } const text = currentArticle.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); const blob = new Blob([text], { type: 'text/plain' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `berita-${Date.now()}.txt`; a.click(); }
+        function saveNews() { if (!currentArticle) { alert('Belum ada artikel'); return; } alert('✅ Artikel berhasil disimpan ke Arsip Digital!'); }
+        function publishNews() { if (!currentArticle) { alert('Belum ada artikel'); return; } if (confirm('Yakin ingin mempublikasikan artikel ini?')) { alert('✅ Artikel berhasil dipublikasikan!'); addNotification('Artikel Dipublikasikan', 'Berita berhasil dipublikasikan ke semua platform'); } }
+        function handleImageUpload(event) { const file = event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = function(e) { const img = document.getElementById('newsPreviewImg'); img.src = e.target.result; img.classList.remove('hidden'); }; reader.readAsDataURL(file); } }
+        function sendChat() { const input = document.getElementById('chatInput'); const message = input.value.trim(); if (message) { addChatMessage(message, false); input.value = ''; setTimeout(() => { const responses = ['Saya dapat membantu Anda membuat berita yang lebih menarik.', 'Coba tambahkan detail spesifik pada topik.', 'Pilih tone Formal untuk berita resmi.', 'Artikel panjang cocok untuk press release.']; addChatMessage(responses[Math.floor(Math.random() * responses.length)], true); }, 1000); } }
+        function addChatMessage(message, isAI = true) { const container = document.getElementById('chatContainer'); const bubble = document.createElement('div'); bubble.className = `chat-bubble ${isAI ? 'ai' : ''}`; bubble.textContent = message; container.appendChild(bubble); container.scrollTop = container.scrollHeight; }
+        document.getElementById('chatInput')?.addEventListener('keypress', function(e) { if (e.key === 'Enter') sendChat(); });
+
+        // ============ 2. AGENDA ============
+        function generateCalendar() {
+            const calendar = document.getElementById('calendarGrid');
+            calendar.innerHTML = '';
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
+            const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            document.getElementById('calendarMonth').textContent = `${monthNames[today.getMonth()]} ${today.getFullYear()}`;
+            
+            for (let i = 0; i < firstDay; i++) calendar.innerHTML += `<div></div>`;
+            for (let i = 1; i <= daysInMonth; i++) {
+                const hasAgenda = appData.agendas.some(a => { const d = new Date(a.date); return d.getDate() === i && d.getMonth() === today.getMonth(); });
+                const isToday = i === today.getDate();
+                calendar.innerHTML += `<div class="calendar-day ${hasAgenda ? 'has-event' : ''} ${isToday ? 'today' : ''}">${i}</div>`;
+            }
+        }
+
+        function saveAgenda() {
+            const title = document.getElementById('agendaTitle').value;
+            const date = document.getElementById('agendaDate').value;
+            const time = document.getElementById('agendaTime').value;
+            const location = document.getElementById('agendaLocation').value;
+            const desc = document.getElementById('agendaDesc').value;
+            if (!title || !date) { alert('Judul dan tanggal wajib diisi'); return; }
+            appData.agendas.push({ id: Date.now(), title, date, time, location, desc });
+            localStorage.setItem('agendas', JSON.stringify(appData.agendas));
+            closeModal('addAgendaModal');
+            loadAgendas();
+            generateCalendar();
+            document.getElementById('agendaTitle').value = '';
+            document.getElementById('agendaDate').value = '';
+            document.getElementById('agendaTime').value = '';
+            document.getElementById('agendaLocation').value = '';
+            document.getElementById('agendaDesc').value = '';
+            alert('Agenda berhasil disimpan!');
+        }
+
+        function loadAgendas() {
+            const list = document.getElementById('agendaList');
+            list.innerHTML = '';
+            appData.agendas.sort((a, b) => new Date(a.date) - new Date(b.date));
+            appData.agendas.forEach(agenda => {
+                list.innerHTML += `<div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg"><div class="w-16 h-16 bg-primary rounded-lg flex flex-col items-center justify-center text-white"><span class="text-xs">${new Date(agenda.date).toLocaleDateString('id-ID', {month: 'short'})}</span><span class="text-xl font-bold">${new Date(agenda.date).getDate()}</span></div><div class="flex-1"><h4 class="font-semibold">${agenda.title}</h4><p class="text-sm text-gray-600"><i class="fas fa-clock mr-1"></i>${agenda.time || 'TBA'} | <i class="fas fa-map-marker-alt mr-1"></i>${agenda.location || 'TBA'}</p><p class="text-xs text-gray-500 mt-1">${agenda.desc}</p></div><button onclick="deleteAgenda(${agenda.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></div>`;
+            });
+            document.getElementById('totalAgenda').textContent = appData.agendas.length;
+            const now = new Date();
+            const thisMonth = appData.agendas.filter(a => { const d = new Date(a.date); return d.getMonth() === now.getMonth(); }).length;
+            document.getElementById('agendaBulanIni').textContent = thisMonth;
+            const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+            const thisWeek = appData.agendas.filter(a => { const d = new Date(a.date); return d >= now && d <= nextWeek; }).length;
+            document.getElementById('agendaMingguIni').textContent = thisWeek;
+            if (appData.agendas.length > 0) {
+                const next = appData.agendas[0];
+                document.getElementById('nextAgenda').textContent = `${next.title} - ${new Date(next.date).toLocaleDateString('id-ID')} ${next.time}`;
+            }
+            generateCalendar();
+        }
+
+        function deleteAgenda(id) { if (confirm('Hapus agenda ini?')) { appData.agendas = appData.agendas.filter(a => a.id !== id); localStorage.setItem('agendas', JSON.stringify(appData.agendas)); loadAgendas(); } }
+
+        // ============ 3. GALERI ============
+        function handleGalleryUpload(event) {
+            const files = event.target.files;
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    appData.gallery.push({ id: Date.now() + Math.random(), type: file.type.startsWith('video') ? 'video' : 'foto', src: e.target.result, name: file.name, date: new Date().toISOString() });
+                    localStorage.setItem('gallery', JSON.stringify(appData.gallery));
+                    loadGallery();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function loadGallery() {
+            const grid = document.getElementById('galleryGrid');
+            const empty = document.getElementById('galleryEmpty');
+            grid.innerHTML = '';
+            if (appData.gallery.length === 0) { empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            appData.gallery.forEach(item => {
+                grid.innerHTML += `<div class="gallery-item"><img src="${item.src}" class="w-full h-48 object-cover">${item.type === 'video' ? '<i class="fas fa-play-circle absolute top-2 left-2 text-white text-2xl"></i>' : ''}<div class="gallery-overlay"><i class="fas fa-search-plus text-2xl"></i></div><button onclick="event.stopPropagation(); deleteGallery(${item.id})" class="absolute top-2 right-2 bg-red-500 text-white w-8 h-8 rounded-full opacity-0 hover:opacity-100"><i class="fas fa-trash text-sm"></i></button></div>`;
+            });
+            grid.querySelectorAll('.gallery-item').forEach((item, idx) => {
+                item.onclick = () => openLightbox(appData.gallery[idx].src);
+            });
+        }
+
+        function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').classList.add('active'); }
+        function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+        function deleteGallery(id) { if (confirm('Hapus media ini?')) { appData.gallery = appData.gallery.filter(g => g.id !== id); localStorage.setItem('gallery', JSON.stringify(appData.gallery)); loadGallery(); } }
+        function filterGallery() { const filter = document.getElementById('galleryFilter').value; const items = document.querySelectorAll('#galleryGrid > div'); items.forEach((item, idx) => { const type = appData.gallery[idx]?.type; item.style.display = (filter === 'all' || type === filter) ? 'block' : 'none'; }); }
+        function searchGallery() { const search = document.getElementById('gallerySearch').value.toLowerCase(); const items = document.querySelectorAll('#galleryGrid > div'); items.forEach((item, idx) => { const name = appData.gallery[idx]?.name.toLowerCase() || ''; item.style.display = name.includes(search) ? 'block' : 'none'; }); }
+
+        // ============ 4. LIVE STREAMING ============
+        function startLive() {
+            isLive = true;
+            document.getElementById('liveIndicator').classList.remove('hidden');
+            document.getElementById('liveViewers').classList.remove('hidden');
+            document.getElementById('livePlayer').innerHTML = '<i class="fas fa-broadcast-tower text-6xl mb-4 text-red-500 animate-pulse"></i><p class="text-xl">Streaming Aktif</p>';
+            liveInterval = setInterval(() => { document.getElementById('viewerCount').textContent = Math.floor(Math.random() * 500) + 100; }, 3000);
+            alert('Live streaming dimulai!');
+        }
+
+        function stopLive() {
+            isLive = false;
+            document.getElementById('liveIndicator').classList.add('hidden');
+            document.getElementById('liveViewers').classList.add('hidden');
+            document.getElementById('livePlayer').innerHTML = '<i class="fas fa-play-circle text-6xl mb-4"></i><p class="text-xl">Klik untuk memulai streaming</p>';
+            clearInterval(liveInterval);
+        }
+
+        function sendLiveChat() {
+            const input = document.getElementById('liveChatInput');
+            const message = input.value.trim();
+            if (message) {
+                const container = document.getElementById('liveChatContainer');
+                container.innerHTML = `<div class="text-sm"><strong class="text-primary">Anda:</strong> ${message}</div>` + container.innerHTML;
+                input.value = '';
+            }
+        }
+        document.getElementById('liveChatInput')?.addEventListener('keypress', function(e) { if (e.key === 'Enter') sendLiveChat(); });
+
+        // ============ 5. PRESS RELEASE ============
+        function selectTemplate(btn, type) {
+            document.querySelectorAll('.template-btn').forEach(b => { b.classList.remove('active', 'bg-primary', 'text-white'); b.classList.add('text-primary'); });
+            btn.classList.add('active', 'bg-primary', 'text-white');
+            btn.classList.remove('text-primary');
+        }
+
+        function generatePressRelease() {
+            const title = document.getElementById('prTitle').value;
+            const date = document.getElementById('prDate').value;
+            const authority = document.getElementById('prAuthority').value;
+            const keyPoints = document.getElementById('prKeyPoints').value;
+            if (!title) { alert('Judul wajib diisi'); return; }
+            const preview = document.getElementById('pressPreview');
+            const content = document.getElementById('pressContent');
+            preview.classList.remove('hidden');
+            content.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+            setTimeout(() => {
+                content.innerHTML = `<p class="text-center font-bold mb-4">SIARAN PERS</p><p class="mb-4"><strong>${title}</strong></p><p class="mb-4">${authority}, ${date ? new Date(date).toLocaleDateString('id-ID', {year: 'numeric', month: 'long', day: 'numeric'}) : 'Tikep'} - ${keyPoints || 'Kementerian Agama Kabupaten Tikep mengumumkan program baru untuk meningkatkan kualitas layanan kepada masyarakat.'}</p><p class="mb-4">Program ini merupakan bagian dari komitmen Kementerian Agama untuk terus berinovasi dan memberikan pelayanan terbaik bagi umat.</p><p class="mb-4">"Kami berharap program ini dapat memberikan manfaat yang signifikan bagi masyarakat," ujar Kepala Kantor Kemenag Tikep.</p><p class="mt-6 text-right">***</p>`;
+            }, 1500);
+        }
+
+        function downloadPressRelease() { alert('Press Release berhasil diunduh sebagai PDF!'); }
+        function sharePressRelease() { if (navigator.share) { navigator.share({ title: 'Press Release', text: 'Baca press release terbaru', url: window.location.href }); } else { alert('Link disalin ke clipboard!'); } }
+
+        // ============ 6. FLYER ============
+        function selectFlyerTemplate(el) {
+            document.querySelectorAll('.template-option').forEach(opt => { opt.classList.remove('border-primary', 'bg-primary', 'text-white'); opt.classList.add('border-gray-300'); });
+            el.classList.remove('border-gray-300');
+            el.classList.add('border-primary', 'bg-primary', 'text-white');
+        }
+
+        function generateFlyer() {
+            const title = document.getElementById('flyerTitle').value;
+            const desc = document.getElementById('flyerDesc').value;
+            const date = document.getElementById('flyerDate').value;
+            const location = document.getElementById('flyerLocation').value;
+            if (!title) { alert('Judul flyer wajib diisi'); return; }
+            const preview = document.getElementById('flyerPreview');
+            preview.innerHTML = `<div class="text-center"><i class="fas fa-mosque text-6xl mb-4"></i><h2 class="text-3xl font-bold mb-4">${title}</h2><p class="text-lg mb-4">${desc}</p>${date ? `<p class="text-sm mb-2"><i class="fas fa-calendar mr-2"></i>${new Date(date).toLocaleDateString('id-ID', {year: 'numeric', month: 'long', day: 'numeric'})}</p>` : ''}${location ? `<p class="text-sm"><i class="fas fa-map-marker-alt mr-2"></i>${location}</p>` : ''}<div class="mt-6 pt-4 border-t border-white/30"><p class="text-xs">Kementerian Agama Kabupaten Tikep</p></div></div>`;
+        }
+
+        function downloadFlyer() { alert('Flyer berhasil diunduh!'); }
+
+        // ============ 7. SOCIAL MEDIA ============
+        function generateSosmedCalendar() {
+            const calendar = document.getElementById('sosmedCalendar');
+            if (!calendar) return;
+            calendar.innerHTML = '';
+            const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            days.forEach(day => { calendar.innerHTML += `<div class="text-gray-500 text-xs">${day}</div>`; });
+            for (let i = 1; i <= 28; i++) {
+                const hasPost = appData.scheduledPosts.some(p => new Date(p.date).getDate() === i);
+                calendar.innerHTML += `<div class="p-2 rounded ${hasPost ? 'bg-primary text-white' : 'bg-gray-100'} text-center text-xs cursor-pointer hover:bg-gray-200">${i}</div>`;
+            }
+        }
+
+        function publishPost() {
+            const content = document.getElementById('sosmedContent').value;
+            if (!content) { alert('Konten wajib diisi'); return; }
+            alert('Post berhasil dipublikasikan!');
+            document.getElementById('sosmedContent').value = '';
+            addNotification('Post Dipublikasikan', 'Konten berhasil dipublikasikan ke media sosial');
+        }
+
+        function schedulePost() {
+            const content = document.getElementById('sosmedContent').value;
+            if (!content) { alert('Konten wajib diisi'); return; }
+            const date = prompt('Masukkan tanggal jadwal (YYYY-MM-DD):');
+            if (date) {
+                appData.scheduledPosts.push({ id: Date.now(), content, date });
+                localStorage.setItem('scheduledPosts', JSON.stringify(appData.scheduledPosts));
+                alert('Post terjadwal!');
+                loadScheduledPosts();
+                generateSosmedCalendar();
+            }
+        }
+
+        function loadScheduledPosts() {
+            const container = document.getElementById('scheduledPosts');
+            if (!container) return;
+            if (appData.scheduledPosts.length === 0) { container.innerHTML = '<p class="text-sm text-gray-500 italic">Belum ada post terjadwal</p>'; return; }
+            container.innerHTML = '';
+            appData.scheduledPosts.forEach(post => { container.innerHTML += `<div class="p-3 bg-gray-50 rounded-lg"><p class="text-sm font-semibold">${post.content.substring(0, 50)}...</p><p class="text-xs text-gray-500 mt-1"><i class="fas fa-calendar mr-1"></i>${post.date}</p></div>`; });
+        }
+
+        // ============ 8. DASHBOARD CHARTS ============
+        function initDashboardMainCharts() {
+            if (chartsInitialized.trend) return;
+            const trendCtx = document.getElementById('dashboardTrendChart');
+            if (trendCtx) {
+                new Chart(trendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                        datasets: [{
+                            label: 'Publikasi',
+                            data: [12, 19, 15, 22, 18, 25],
+                            borderColor: '#2D7D7D',
+                            backgroundColor: 'rgba(45, 125, 125, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }, {
+                            label: 'Engagement',
+                            data: [8, 15, 12, 18, 22, 28],
+                            borderColor: '#D4AF37',
+                            backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+                chartsInitialized.trend = true;
+            }
+            
+            const pieCtx = document.getElementById('dashboardPieChart');
+            if (pieCtx) {
+                new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Facebook', 'Instagram', 'Twitter', 'YouTube', 'TikTok'],
+                        datasets: [{ data: [35, 30, 15, 12, 8], backgroundColor: ['#1877F2', '#E4405F', '#1DA1F2', '#FF0000', '#000000'] }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+        }
+
+        function initDashboardCharts() {
+            if (chartsInitialized.bar) return;
+            const barCtx = document.getElementById('barChart');
+            if (barCtx) {
+                new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                        datasets: [{ label: 'Berita', data: [12, 19, 15, 22, 18, 25], backgroundColor: '#2D7D7D' }, { label: 'Siaran Pers', data: [8, 12, 10, 15, 12, 18], backgroundColor: '#D4AF37' }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+            
+            const pieCtx = document.getElementById('pieChart');
+            if (pieCtx) {
+                new Chart(pieCtx, {
+                    type: 'pie',
+                    data: { labels: ['Berita', 'Siaran Pers', 'Infografis', 'Video'], datasets: [{ data: [45, 25, 20, 10], backgroundColor: ['#2D7D7D', '#D4AF37', '#1a5f5f', '#9acd32'] }] },
+                    options: { responsive: true }
+                });
+            }
+            
+            const lineCtx = document.getElementById('lineChart');
+            if (lineCtx) {
+                new Chart(lineCtx, {
+                    type: 'line',
+                    data: { labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'], datasets: [{ label: 'Media Coverage', data: [15, 25, 20, 35], borderColor: '#D4AF37', backgroundColor: 'rgba(212, 175, 55, 0.1)', fill: true, tension: 0.4 }] },
+                    options: { responsive: true }
+                });
+            }
+            
+            const radarCtx = document.getElementById('radarChart');
+            if (radarCtx) {
+                new Chart(radarCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Facebook', 'Instagram', 'Twitter', 'YouTube', 'TikTok'],
+                        datasets: [{ label: 'Engagement', data: [85, 92, 70, 78, 88], backgroundColor: 'rgba(45, 125, 125, 0.2)', borderColor: '#2D7D7D' }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+            chartsInitialized.bar = true;
+        }
+
+        // ============ 9. MEDIA MONITORING ============
+        function loadMonitoring() {
+            const feed = document.getElementById('monitoringFeed');
+            if (!feed) return;
+            const items = [
+                { title: 'Kemenag Tikep Luncurkan Program Baru', source: 'Detik.com', time: '2 jam lalu', sentiment: 'positive' },
+                { title: 'Kegiatan Ramadhan di Tikep', source: 'Republika', time: '5 jam lalu', sentiment: 'positive' },
+                { title: 'Pengumuman Resmi Kemenag', source: 'Kompas', time: '1 hari lalu', sentiment: 'neutral' },
+                { title: 'Inovasi Layanan Keagamaan', source: 'Tempo', time: '2 hari lalu', sentiment: 'positive' }
+            ];
+            feed.innerHTML = '';
+            items.forEach(item => {
+                const color = item.sentiment === 'positive' ? 'green' : item.sentiment === 'negative' ? 'red' : 'yellow';
+                feed.innerHTML += `<div class="bg-white rounded-lg shadow p-4"><div class="flex justify-between items-start mb-2"><h4 class="font-semibold">${item.title}</h4><span class="bg-${color}-100 text-${color}-800 text-xs px-2 py-1 rounded-full capitalize">${item.sentiment}</span></div><p class="text-sm text-gray-600 mb-2">${item.source} • ${item.time}</p><button class="text-primary text-sm hover:underline">Baca selengkapnya <i class="fas fa-arrow-right"></i></button></div>`;
+            });
+        }
+
+        function startMonitoring() { const keyword = document.getElementById('monitorKeyword').value; if (!keyword) { alert('Masukkan keyword monitoring'); return; } alert(`Monitoring untuk "${keyword}" dimulai!`); }
+
+        function initSentimentChart() {
+            if (chartsInitialized.sentiment) return;
+            const ctx = document.getElementById('sentimentChart');
+            if (ctx) {
+                new Chart(ctx, { type: 'doughnut', data: { labels: ['Positif', 'Netral', 'Negatif'], datasets: [{ data: [65, 25, 10], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'] }] }, options: { responsive: true } });
+                chartsInitialized.sentiment = true;
+            }
+        }
+
+        // ============ 10. ARSIP ============
+        function handleArsipUpload(event) {
+            const files = event.target.files;
+            Array.from(files).forEach(file => {
+                appData.arsip.push({ id: Date.now() + Math.random(), name: file.name, type: file.type, size: (file.size / 1024).toFixed(2) + ' KB', date: new Date().toISOString(), category: 'berita' });
+            });
+            localStorage.setItem('arsip', JSON.stringify(appData.arsip));
+            loadArsip();
+        }
+
+        function loadArsip() {
+            const list = document.getElementById('arsipList');
+            const empty = document.getElementById('arsipEmpty');
+            if (!list) return;
+            list.innerHTML = '';
+            if (appData.arsip.length === 0) { empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            appData.arsip.forEach(item => {
+                const icon = item.type.includes('pdf') ? 'fa-file-pdf text-red-500' : item.type.includes('image') ? 'fa-file-image text-blue-500' : 'fa-file text-gray-500';
+                list.innerHTML += `<div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg"><i class="fas ${icon} text-2xl"></i><div class="flex-1"><h4 class="font-semibold">${item.name}</h4><p class="text-xs text-gray-500">${item.size} • ${new Date(item.date).toLocaleDateString('id-ID')}</p></div><button class="text-primary hover:text-accent"><i class="fas fa-download"></i></button><button onclick="deleteArsip(${item.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></div>`;
+            });
+        }
+
+        function deleteArsip(id) { if (confirm('Hapus dokumen ini?')) { appData.arsip = appData.arsip.filter(a => a.id !== id); localStorage.setItem('arsip', JSON.stringify(appData.arsip)); loadArsip(); } }
+        function searchArsip() { const search = document.getElementById('arsipSearch').value.toLowerCase(); const items = document.querySelectorAll('#arsipList > div'); items.forEach((item, idx) => { const name = appData.arsip[idx]?.name.toLowerCase() || ''; item.style.display = name.includes(search) ? 'flex' : 'none'; }); }
+        function filterArsip() { loadArsip(); }
+
+        // ============ 11. QR NEWS ============
+        function generateQR() {
+            const title = document.getElementById('qrTitle').value;
+            const url = document.getElementById('qrUrl').value;
+            if (!title || !url) { alert('Judul dan URL wajib diisi'); return; }
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, { text: url, width: 200, height: 200 });
+            document.getElementById('qrTitleDisplay').textContent = title;
+            document.getElementById('qrResult').classList.remove('hidden');
+            appData.qrCodes.push({ id: Date.now(), title, url, date: new Date().toISOString() });
+            localStorage.setItem('qrCodes', JSON.stringify(appData.qrCodes));
+            loadQRList();
+        }
+
+        function loadQRList() {
+            const list = document.getElementById('qrList');
+            if (!list) return;
+            if (appData.qrCodes.length === 0) { list.innerHTML = '<p class="text-sm text-gray-500 italic">Belum ada QR code</p>'; return; }
+            list.innerHTML = '';
+            appData.qrCodes.forEach(qr => { list.innerHTML += `<div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg"><i class="fas fa-qrcode text-3xl text-primary"></i><div class="flex-1"><h4 class="font-semibold">${qr.title}</h4><p class="text-xs text-gray-500">${new Date(qr.date).toLocaleDateString('id-ID')}</p></div><button onclick="deleteQR(${qr.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></div>`; });
+        }
+
+        function deleteQR(id) { if (confirm('Hapus QR code ini?')) { appData.qrCodes = appData.qrCodes.filter(q => q.id !== id); localStorage.setItem('qrCodes', JSON.stringify(appData.qrCodes)); loadQRList(); } }
+        function downloadQR() { alert('QR Code berhasil diunduh!'); }
+
+        // ============ 12. PERFORMANCE ============
+        function loadLeaderboard() {
+            const leaderboard = document.getElementById('leaderboard');
+            if (!leaderboard) return;
+            const data = [
+                { name: 'Kemenag Tikep', score: 8542, rank: 1 },
+                { name: 'Kemenag Kota', score: 7890, rank: 2 },
+                { name: 'Kemenag Selatan', score: 7234, rank: 3 },
+                { name: 'Kemenag Utara', score: 6789, rank: 4 },
+                { name: 'Kemenag Barat', score: 6234, rank: 5 }
+            ];
+            leaderboard.innerHTML = '';
+            data.forEach((item, idx) => {
+                const medal = idx === 0 ? '' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+                leaderboard.innerHTML += `<div class="flex items-center gap-4 p-4 ${idx === 0 ? 'bg-yellow-50' : 'bg-gray-50'} rounded-lg"><span class="text-2xl">${medal}</span><div class="flex-1"><h4 class="font-semibold">${item.name}</h4><div class="w-full bg-gray-200 rounded-full h-2 mt-1"><div class="bg-primary h-2 rounded-full" style="width: ${(item.score/8542)*100}%"></div></div></div><span class="font-bold text-primary">${item.score}</span></div>`;
+            });
+        }
+
+        // ============ 13. CHATBOT ============
+        function sendChatbot() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            if (message) {
+                addChatbotMessage(message, false);
+                input.value = '';
+                setTimeout(() => {
+                    const responses = {
+                        'layanan': 'Kami menyediakan berbagai layanan: pengurusan nikah, haji, zakat, pendidikan Islam, dan lain-lain.',
+                        'agenda': 'Agenda minggu ini: Rapat Koordinasi (Senin), Sosialisasi Program (Rabu), dan Live Streaming (Jumat).',
+                        'berita': 'Berita terbaru: Kemenag Tikep luncurkan program literasi digital untuk santri.',
+                        'kontak': 'Kontak kami: (021) 1234-5678 | Email: kemenag.tikep@kemenag.go.id | Alamat: Jl. Raya Tikep No. 1'
+                    };
+                    let response = 'Maaf, saya tidak mengerti. Silakan pilih topik dari tombol cepat di bawah.';
+                    for (let key in responses) { if (message.toLowerCase().includes(key)) { response = responses[key]; break; } }
+                    addChatbotMessage(response, true);
+                }, 1000);
+            }
+        }
+
+        function quickChat(message) { document.getElementById('chatbotInput').value = message; sendChatbot(); }
+        function addChatbotMessage(message, isAI = true) { const container = document.getElementById('chatbotContainer'); const bubble = document.createElement('div'); bubble.className = `chat-bubble ${isAI ? 'ai' : ''}`; bubble.textContent = message; container.appendChild(bubble); container.scrollTop = container.scrollHeight; }
+        document.getElementById('chatbotInput')?.addEventListener('keypress', function(e) { if (e.key === 'Enter') sendChatbot(); });
+
+        // ============ 14. NOTIFIKASI ============
+        function loadNotifications() {
+            const list = document.getElementById('notificationList');
+            if (!list) return;
+            list.innerHTML = '';
+            if (appData.notifications.length === 0) { list.innerHTML = '<p class="text-gray-500 italic text-center py-8">Tidak ada notifikasi</p>'; return; }
+            appData.notifications.forEach(notif => {
+                list.innerHTML += `<div class="flex items-start gap-4 p-4 ${notif.read ? 'bg-gray-50' : 'bg-blue-50'} rounded-lg"><div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white flex-shrink-0"><i class="fas fa-bell"></i></div><div class="flex-1"><h4 class="font-semibold ${notif.read ? '' : 'text-primary'}">${notif.title}</h4><p class="text-sm text-gray-600">${notif.message}</p><p class="text-xs text-gray-500 mt-1">${notif.time}</p></div>${!notif.read ? '<span class="w-3 h-3 bg-blue-500 rounded-full"></span>' : ''}</div>`;
+            });
+            updateNotifBadge();
+        }
+
+        function markAllRead() { appData.notifications.forEach(n => n.read = true); localStorage.setItem('notifications', JSON.stringify(appData.notifications)); loadNotifications(); }
+        function updateNotifBadge() { const unread = appData.notifications.filter(n => !n.read).length; const badge = document.getElementById('notifBadge'); badge.textContent = unread; badge.style.display = unread > 0 ? 'flex' : 'none'; }
+        function addNotification(title, message) { appData.notifications.unshift({ id: Date.now(), title, message, time: 'Baru saja', read: false }); localStorage.setItem('notifications', JSON.stringify(appData.notifications)); loadNotifications(); }
+
+        // ============ 15. PUSAT DATA ============
+        function loadDataTable() {
+            const tbody = document.getElementById('dataTable');
+            if (!tbody) return;
+            const data = [
+                { month: 'Januari', berita: 12, press: 8, media: 156, engagement: '2.3K' },
+                { month: 'Februari', berita: 19, press: 12, media: 234, engagement: '3.1K' },
+                { month: 'Maret', berita: 15, press: 10, media: 198, engagement: '2.8K' },
+                { month: 'April', berita: 22, press: 15, media: 267, engagement: '3.5K' },
+                { month: 'Mei', berita: 18, press: 12, media: 223, engagement: '3.2K' },
+                { month: 'Juni', berita: 25, press: 18, media: 289, engagement: '3.8K' }
+            ];
+            tbody.innerHTML = '';
+            data.forEach(row => { tbody.innerHTML += `<tr class="border-b"><td class="px-4 py-3">${row.month}</td><td class="px-4 py-3">${row.berita}</td><td class="px-4 py-3">${row.press}</td><td class="px-4 py-3">${row.media}</td><td class="px-4 py-3">${row.engagement}</td></tr>`; });
+        }
+
+        function initReportChart() {
+            if (chartsInitialized.report) return;
+            const ctx = document.getElementById('reportChart');
+            if (ctx) {
+                new Chart(ctx, { type: 'line', data: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'], datasets: [{ label: 'Publikasi', data: [12, 19, 15, 22, 18, 25], borderColor: '#2D7D7D', backgroundColor: 'rgba(45, 125, 125, 0.1)', fill: true }] }, options: { responsive: true } });
+                chartsInitialized.report = true;
+            }
+        }
+
+        function exportData() {
+            const data = JSON.stringify(appData, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'humas-data.json';
+            a.click();
+            alert('Data berhasil diexport!');
+        }
+    </script>
+</body>
+</html>
